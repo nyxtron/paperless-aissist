@@ -983,10 +983,13 @@ class LLMHandler:
                     "images": [img_b64],
                 },
             ]
+            # LightOnOCR-3 ships with thinking on and writes the whole page into
+            # "thinking", leaving "content" empty. Models without it accept this too.
             payload: dict[str, Any] = {
                 "model": self.model,
                 "messages": messages,
                 "stream": False,
+                "think": False,
                 "options": {"temperature": temperature, "num_predict": output_limit},
             }
             if num_ctx is not None:
