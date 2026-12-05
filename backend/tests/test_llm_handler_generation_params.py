@@ -225,6 +225,19 @@ async def test_ollama_vision_request_maps_context_window_to_num_ctx():
 
 
 @pytest.mark.asyncio
+async def test_ollama_vision_request_turns_thinking_off():
+    # LightOnOCR-3 (#61) otherwise puts the page into "thinking" and "content" stays empty.
+    transport = CaptureTransport({"message": {"content": "vision text"}})
+    handler = LLMHandler(provider="ollama", model="maternion/LightOnOCR-3:0.8b", api_base="http://ollama.test")
+    handler._client = httpx.AsyncClient(base_url=handler.api_base, transport=transport)
+
+    await handler.vision_complete(system_prompt="Extract text", images=[b"page"], json_mode=False)
+    await handler.close()
+
+    assert json.loads(transport.requests[0].content)["think"] is False
+
+
+@pytest.mark.asyncio
 async def test_from_config_reads_generation_limits(monkeypatch):
     async def fake_get_config(key):
         values = {

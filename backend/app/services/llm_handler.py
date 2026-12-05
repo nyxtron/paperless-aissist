@@ -983,10 +983,13 @@ class LLMHandler:
                     "images": [img_b64],
                 },
             ]
+            # LightOnOCR-3 ships with thinking on and writes the whole page into
+            # "thinking", leaving "content" empty. Models without it accept this too.
             payload: dict[str, Any] = {
                 "model": self.model,
                 "messages": messages,
                 "stream": False,
+                "think": False,
                 "options": {"temperature": temperature, "num_predict": output_limit},
             }
             if num_ctx is not None:
@@ -1011,10 +1014,11 @@ class LLMHandler:
             except (LLMError, ReplyCutShortError):
                 raise
             except Exception as e:
-                logger.error(
-                    f"Ollama Vision error on page {i + 1}: {type(e).__name__}, {repr(e)}"
-                )
-                message = f"Ollama vision request failed on page {i + 1}: {repr(e)}"
+                # A timeout's str() is empty, so only a status error trades repr()
+                # for the sentence Ollama sent along.
+                detail = _http_error_detail(e) if isinstance(e, httpx.HTTPStatusError) else repr(e)
+                logger.error(f"Ollama Vision error on page {i + 1}: {type(e).__name__}, {detail}")
+                message = f"Ollama vision request failed on page {i + 1}: {detail}"
                 # Same shape as the text paths, so a run can tell a dead vision
                 # endpoint from a document it simply could not read.
                 if isinstance(e, httpx.HTTPError):
