@@ -80,6 +80,8 @@
     "processTagHint": "Documents with this tag will be processed",
     "processedTag": "Processed Tag",
     "processedTagHint": "Added after successful processing",
+    "failedTag": "Failed Tag",
+    "failedTagHint": "Takes the place of the trigger tags when a document itself fails, for example because it has no text, so it is not tried again every run. Add a trigger tag again to retry. Created in Paperless if it does not exist.",
     "ocrPostProcess": "OCR Post-Processing",
     "ocrPostProcessHint": "Fix OCR errors with LLM after extraction",
     "tagBlacklist": "Tag Blacklist",

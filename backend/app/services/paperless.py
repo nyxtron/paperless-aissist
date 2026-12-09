@@ -55,6 +55,7 @@ class PaperlessClient:
         # Serializes refresh+match+create in get_or_create_correspondent so two
         # documents proposing the same new correspondent cannot both create it.
         self._correspondent_write_lock = asyncio.Lock()
+        self._tag_write_lock = asyncio.Lock()
         self._request_count = 0
         self._paged_request_count = 0
 
@@ -352,6 +353,29 @@ class PaperlessClient:
                 if match:
                     return match, False
                 raise
+
+    async def get_or_create_tag(self, name: str) -> dict[str, Any]:
+        """Return the tag called ``name``, creating it if Paperless has none.
+
+        Created with matching "none": with Paperless' default the classifier
+        could learn the tag and put it on new documents by itself.
+        """
+        target = normalize_name(name)
+        async with self._tag_write_lock:
+            tags = await self.get_tags(force_refresh=True)
+            match = next((t for t in tags if normalize_name(t["name"]) == target), None)
+            if match:
+                return match
+            url = f"{self.base_url}/api/tags/"
+            self._request_count += 1
+            response = await self.client.post(
+                url, headers=self._get_headers(), json={"name": name, "matching_algorithm": 0}
+            )
+            logger.debug(f"POST {url} name={name!r} → {response.status_code}")
+            response.raise_for_status()
+            self._metadata_cache.pop("tags", None)
+            self._metadata_generation["tags"] = self._metadata_generation.get("tags", 0) + 1
+            return response.json()
 
     @property
     def is_closed(self) -> bool:

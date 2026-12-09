@@ -193,6 +193,21 @@ export function ConfigSectionPaperless({ config, onSave, secretsSet }: ConfigSec
         </div>
 
         <div>
+          <label className={labelClass} htmlFor="failed-tag">
+            {t('config.failedTag')}
+          </label>
+          <input
+            id="failed-tag"
+            type="text"
+            value={config.failed_tag || ''}
+            placeholder="ai-failed"
+            onChange={(e) => handleChange('failed_tag', e.target.value)}
+            className={fieldClass}
+          />
+          <p className={hintClass}>{t('config.failedTagHint')}</p>
+        </div>
+
+        <div>
           <label className={labelClass}>{t('config.tagBlacklist')}</label>
           <input
             type="text"

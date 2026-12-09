@@ -58,6 +58,23 @@ describe('ConfigSectionPaperless', () => {
     expect(screen.queryByText(/config.lastLoaded/)).not.toBeInTheDocument()
   })
 
+  it('saves the failed tag and shows its default while empty', () => {
+    const onSave = vi.fn()
+    render(
+      <ConfigSectionPaperless
+        config={{ paperless_url: 'http://paperless.test', paperless_token: '' }}
+        onSave={onSave}
+        secretsSet={['paperless_token']}
+      />,
+    )
+
+    const field = screen.getByLabelText('config.failedTag')
+    expect(field).toHaveAttribute('placeholder', 'ai-failed')
+    fireEvent.change(field, { target: { value: 'kaputt' } })
+
+    expect(onSave).toHaveBeenCalledWith('failed_tag', 'kaputt')
+  })
+
   it('loads Paperless metadata with refresh when Connect & Load Tags is clicked', async () => {
     render(
       <ConfigSectionPaperless

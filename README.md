@@ -228,6 +228,8 @@ Each document tagged with `ai-process` runs the standard metadata pipeline using
 3. **Custom field extraction** — extracts structured data into Paperless custom fields
 4. **Tag swap** — removes whichever trigger tag(s) were present, adds `ai-processed`, and in decision mode adds or removes the review tag
 
+If a document fails because of the document itself, for example it has no text or a page could not be read to the end, its trigger tags are swapped for `ai-failed` and the next runs leave it alone. Add a trigger tag again to retry; a run that succeeds takes `ai-failed` off. Paperless-AIssist creates the tag if it does not exist, and **Failed Tag** in the Paperless settings names a different one. When the AI provider is down or refuses the request, the trigger tags stay and the document is tried again on the next run.
+
 Classification only picks from what already exists in Paperless. If you switch on **Settings → Advanced → Create New Correspondents**, the correspondent step creates one when nothing matches, after a duplicate check against the server. Paperless gives a created correspondent to the API user, so in a multi-user setup nobody else sees it; **Owner of New Correspondents** lets you pick "Nobody" to make it visible to all users, and **Matching for New Correspondents** sets the Paperless matching algorithm on it. All three are off by default and only apply to correspondents created from then on.
 
 ## Modular Tag Workflows

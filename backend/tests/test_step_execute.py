@@ -1532,7 +1532,7 @@ class TestDocumentProcessorFailureHandling:
     async def test_failed_step_result_skips_finalization_and_logs_failure(
         self, mock_paperless, mock_llm
     ):
-        """A step returning an error must leave trigger tags untouched for retry."""
+        """A step returning an error writes nothing and only swaps in the failed tag (#62)."""
         mock_llm.provider = "test-provider"
         mock_llm.model = "test-model"
 
@@ -1568,6 +1568,7 @@ class TestDocumentProcessorFailureHandling:
         processor._log_processing = AsyncMock(return_value=123)
         processor._apply_metadata_update = AsyncMock()
         processor._apply_tag_updates = AsyncMock()
+        mock_paperless.get_or_create_tag = AsyncMock(return_value={"id": 77, "name": "ai-failed"})
 
         with patch(
             "app.services.processor.LLMHandlerManager.get_handler",
@@ -1582,7 +1583,7 @@ class TestDocumentProcessorFailureHandling:
         successful_step.execute.assert_not_awaited()
 
         processor._apply_metadata_update.assert_not_awaited()
-        processor._apply_tag_updates.assert_not_awaited()
+        processor._apply_tag_updates.assert_awaited_once_with(1, set(), [77], [5])
         mock_paperless.update_document.assert_not_awaited()
 
         failed_log_call = processor._log_processing.await_args_list[-1].kwargs

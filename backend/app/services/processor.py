@@ -23,8 +23,13 @@ from ..models import (
     Prompt,
     ProcessingLog,
 )
-from .paperless import PaperlessClient
-from .control_tags import MODULAR_TAG_DEFAULTS, assignable_tags, review_tag_name
+from .paperless import PaperlessClient, normalize_name
+from .control_tags import (
+    MODULAR_TAG_DEFAULTS,
+    assignable_tags,
+    failed_tag_name,
+    review_tag_name,
+)
 from .steps.decided import DECISION_FIELDS, decision_enabled
 from .llm_handler import PROMPT_CUTS, LLMHandlerManager
 from ..exceptions import LLMError, LLMUnavailableError
@@ -699,6 +704,41 @@ Available Custom Fields: [{custom_fields_list}]"""
         final_tag_ids = (current_tag_ids | set(tag_ids_to_add)) - set(tag_ids_to_remove)
         await self.paperless.update_document(doc_id, tags=list(final_tag_ids))
 
+    async def _swap_in_failed_tag(
+        self,
+        doc_id: int,
+        doc: dict[str, Any],
+        tag_id_to_name: dict[int, str],
+        config_dict: dict[str, str],
+    ) -> None:
+        """Trade the trigger tags of a document that failed on its own for the failed tag.
+
+        With them left on, the scheduler picked the same document up every run and
+        filed the same failure each time (#62). Setting a trigger tag again retries it.
+        """
+        name = failed_tag_name(config_dict)
+        process_tag_name = await self._get_config("process_tag")
+        doc_tag_ids = doc.get("tags", [])
+        to_remove = self._get_trigger_tag_ids(doc_tag_ids, tag_id_to_name, config_dict)
+        to_remove += [
+            tid for tid in doc_tag_ids
+            if process_tag_name and tag_id_to_name.get(tid) == process_tag_name
+        ]
+        # process_tag and the ai-process trigger are usually the same tag.
+        to_remove = list(dict.fromkeys(to_remove))
+        if not to_remove:
+            return
+        try:
+            failed_tag = await self.paperless.get_or_create_tag(name)
+            await self._apply_tag_updates(doc_id, set(), [failed_tag["id"]], to_remove)
+        except Exception as e:
+            logger.warning(
+                f"Doc {doc_id}: could not set the failed tag {name!r}, "
+                f"it is tried again next run: {e}"
+            )
+            return
+        logger.info(f"  Document {doc_id} tagged {name!r}, set a trigger tag again to retry")
+
     def _get_trigger_tag_ids(
         self,
         doc_tag_ids: list[int],
@@ -1110,6 +1150,8 @@ Available Custom Fields: [{custom_fields_list}]"""
                 processing_time_ms,
                 error_detail,
             )
+            if not provider_failure:
+                await self._swap_in_failed_tag(doc_id, doc, tag_id_to_name, config_dict)
             await self._log_processing(
                 doc_id=doc_id,
                 doc_title=doc.get("title"),
@@ -1225,6 +1267,12 @@ Available Custom Fields: [{custom_fields_list}]"""
                 tag_ids_to_remove.append(process_tag_id)
             if processed_tag_id and processed_tag_id not in existing_tag_ids:
                 tag_ids_to_add.append(processed_tag_id)
+            # Matched like get_or_create_tag, which may have reused "AI-Failed".
+            failed_name = normalize_name(failed_tag_name(config_dict))
+            tag_ids_to_remove += [
+                tid for tid in doc.get("tags", [])
+                if normalize_name(tag_id_to_name.get(tid, "")) == failed_name
+            ]
             if decision_steps:
                 plan = self._review_plan(ctx, decision_steps, doc.get("tags", []), review_tag_id)
                 if plan["add"] and review_tag_id not in existing_tag_ids:
