@@ -80,6 +80,8 @@
     "processTagHint": "Dokumente mit diesem Tag werden verarbeitet",
     "processedTag": "Verarbeitet-Tag",
     "processedTagHint": "Wird nach erfolgreicher Verarbeitung hinzugefügt",
+    "failedTag": "Fehler-Tag",
+    "failedTagHint": "Ersetzt die Trigger-Tags, wenn ein Dokument selbst scheitert, etwa weil es keinen Text hat. So wird es nicht bei jedem Lauf erneut versucht. Für einen neuen Versuch wieder ein Trigger-Tag setzen. Wird in Paperless angelegt, falls es fehlt.",
     "ocrPostProcess": "OCR-Nachverarbeitung",
     "ocrPostProcessHint": "OCR-Fehler nach der Extraktion mit LLM korrigieren",
     "tagBlacklist": "Tag-Blacklist",

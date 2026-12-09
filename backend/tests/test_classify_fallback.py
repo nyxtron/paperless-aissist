@@ -175,12 +175,14 @@ class TestAnOutageIsNotSwallowed:
     ):
         """It used to fall through to the tag swap and mark the document done."""
         processor = _processor(mock_paperless, mock_llm, error=RuntimeError("parser broke"))
+        mock_paperless.get_or_create_tag = AsyncMock(return_value={"id": 77, "name": "ai-failed"})
 
         result = await _run(processor, mock_llm)
 
         assert result["success"] is False
         assert result.get("provider_failure") is False
-        processor._apply_tag_updates.assert_not_awaited()
+        # The only tag change is the failed tag in place of the trigger (#62).
+        processor._apply_tag_updates.assert_awaited_once_with(42, set(), [77], [1])
 
 
 class TestAFailedStepComesFirst:
@@ -201,5 +203,4 @@ class TestAFailedStepComesFirst:
 
         assert result["success"] is False
         mock_llm.complete.assert_not_awaited()
-        processor._apply_tag_updates.assert_not_awaited()
 

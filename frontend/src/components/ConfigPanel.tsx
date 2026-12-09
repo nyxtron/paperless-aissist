@@ -37,6 +37,7 @@ export default function ConfigPanel() {
     paperless_url: '',
     process_tag: '',
     processed_tag: '',
+    failed_tag: '',
     tag_blacklist: '',
     force_ocr_tag: 'force_ocr',
     force_ocr_fix_tag: 'force-ocr-fix',

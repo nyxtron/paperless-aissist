@@ -36,11 +36,22 @@ def review_tag_name(config: Mapping[str, Any]) -> str:
     return str(name).strip() if name and str(name).strip() else REVIEW_TAG_DEFAULT
 
 
+# Takes the place of the trigger tags when a document fails on its own account,
+# so the scheduler stops picking it up every run (#62).
+FAILED_TAG_DEFAULT = "ai-failed"
+
+
+def failed_tag_name(config: Mapping[str, Any]) -> str:
+    name = config.get("failed_tag")
+    return str(name).strip() if name and str(name).strip() else FAILED_TAG_DEFAULT
+
+
 def control_tag_names(config: Mapping[str, Any]) -> set[str]:
     """Lower-cased names of every tag that drives or marks processing."""
     names = [config.get(key) or default for key, default in MODULAR_TAG_DEFAULTS.items()]
     names += [config.get(key) or default for key, default in FORCE_TAG_DEFAULTS.items()]
     names += [config.get("process_tag"), config.get("processed_tag"), review_tag_name(config)]
+    names.append(failed_tag_name(config))
     return {str(name).strip().lower() for name in names if name and str(name).strip()}
 
 
