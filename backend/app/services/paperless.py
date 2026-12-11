@@ -357,8 +357,8 @@ class PaperlessClient:
     async def get_or_create_tag(self, name: str) -> dict[str, Any]:
         """Return the tag called ``name``, creating it if Paperless has none.
 
-        Created with matching "none": with Paperless' default the classifier
-        could learn the tag and put it on new documents by itself.
+        Created with matching "none" so Paperless shows it that way. Its default,
+        "any" with no words, would not assign the tag either.
         """
         target = normalize_name(name)
         async with self._tag_write_lock:

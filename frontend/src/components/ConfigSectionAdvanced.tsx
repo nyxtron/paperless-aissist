@@ -171,21 +171,6 @@ export function ConfigSectionAdvanced({
           )}
         </div>
         <div>
-          <label htmlFor="correspondent-create-owner" className={labelClass}>
-            {t('config.correspondentCreateOwner')}
-          </label>
-          <select
-            id="correspondent-create-owner"
-            value={config.correspondent_create_owner || 'api_user'}
-            onChange={(e) => handleChange('correspondent_create_owner', e.target.value)}
-            className={fieldClass}
-          >
-            <option value="api_user">{t('config.correspondentOwnerApiUser')}</option>
-            <option value="none">{t('config.correspondentOwnerNone')}</option>
-          </select>
-          <p className={hintClass}>{t('config.correspondentCreateOwnerHint')}</p>
-        </div>
-        <div>
           <label htmlFor="correspondent-create-matching" className={labelClass}>
             {t('config.correspondentCreateMatching')}
           </label>
@@ -205,6 +190,21 @@ export function ConfigSectionAdvanced({
             <option value="6">{t('config.matchingAuto')}</option>
           </select>
           <p className={hintClass}>{t('config.correspondentCreateMatchingHint')}</p>
+        </div>
+        <div>
+          <label htmlFor="correspondent-create-owner" className={labelClass}>
+            {t('config.correspondentCreateOwner')}
+          </label>
+          <select
+            id="correspondent-create-owner"
+            value={config.correspondent_create_owner || 'api_user'}
+            onChange={(e) => handleChange('correspondent_create_owner', e.target.value)}
+            className={fieldClass}
+          >
+            <option value="api_user">{t('config.correspondentOwnerApiUser')}</option>
+            <option value="none">{t('config.correspondentOwnerNone')}</option>
+          </select>
+          <p className={hintClass}>{t('config.correspondentCreateOwnerHint')}</p>
         </div>
         <div>
           <label htmlFor="document-list-refresh-mode" className={labelClass}>
