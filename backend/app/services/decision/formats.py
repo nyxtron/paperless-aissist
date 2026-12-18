@@ -1,8 +1,8 @@
 """How the options reach the model.
 
-Three renderings, all pinned to the ones the 60-document measurement used:
-the letter block for any instruct model, Nimble's JSON for /api/chat, and the
-questions map for Ollama's /v1/systemone. No prompt wording lives here; the
+Three renderings: the letter block for any instruct model, Nimble's JSON for
+/api/chat, and the questions map for Ollama's /v1/systemone. The first two are
+the ones the 60-document measurement used. No prompt wording lives here; the
 letter prompt comes from the prompt table and Nimble's from the model.
 """
 
@@ -90,11 +90,15 @@ def unique_keys(labels: Iterable[str]) -> list[str]:
 def systemone_questions(
     question: str, asks: list[tuple[str, list[str]]], descriptions: Mapping[str, str]
 ) -> dict[str, Any]:
-    """One choice question per round, keyed by the round name."""
+    """One choice question per round, keyed by the round name.
+
+    Each option is described by its own name; with null there, d3 was less
+    sure of the right answer (#63).
+    """
     out = {}
     for name, labels in asks:
         criteria = {}
         for key, label in zip(unique_keys(labels), labels):
-            criteria[key] = descriptions.get(label)
+            criteria[key] = descriptions.get(label) or label
         out[name] = {"type": "choice", "instructions": question, "criteria": criteria}
     return out

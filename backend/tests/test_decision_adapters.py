@@ -207,7 +207,7 @@ class TestSystemOne:
         path, body = rec.requests[0]
         assert path == "/v1/systemone" and body["state"] == "the text" and "options" not in body
         assert body["questions"]["c0"] == {"type": "choice", "instructions": "Q?",
-                                           "criteria": {"Amazon": None, "Telekom": None, NONE_LABEL: NONE_DESCRIPTION}}
+                                           "criteria": {"Amazon": "Amazon", "Telekom": "Telekom", NONE_LABEL: NONE_DESCRIPTION}}
         assert r0.probs == {0: 0.9, 1: 0.05, 2: 0.05} and r0.mass is None and r0.input_tokens == 500
         assert r1.probs == {0: 0.2, 1: 0.8} and a.requests == 2
         assert "<document text, 8 chars>" in r0.rendered and "the text" not in r0.rendered
