@@ -62,20 +62,20 @@ def test_duplicate_keys_get_suffixes_and_the_sentinel_stays_unique():
         "Telekom", "Telekom (2)", "None of these (2)", "Telekom (3)", "None of these"]
 
 
-def test_the_systemone_questions_match_the_measured_request():
+def test_the_systemone_questions_describe_each_option_by_its_name():
     q = systemone_questions("Who sent it?", [("c0", ["A GmbH", "B AG", NONE_LABEL]), ("c1", ["C KG", NONE_LABEL])],
                             {NONE_LABEL: NONE_DESCRIPTION})
     assert q == {
         "c0": {"type": "choice", "instructions": "Who sent it?",
-               "criteria": {"A GmbH": None, "B AG": None, NONE_LABEL: NONE_DESCRIPTION}},
+               "criteria": {"A GmbH": "A GmbH", "B AG": "B AG", NONE_LABEL: NONE_DESCRIPTION}},
         "c1": {"type": "choice", "instructions": "Who sent it?",
-               "criteria": {"C KG": None, NONE_LABEL: NONE_DESCRIPTION}},
+               "criteria": {"C KG": "C KG", NONE_LABEL: NONE_DESCRIPTION}},
     }
 
 
 def test_duplicate_options_keep_separate_criteria():
     q = systemone_questions("Q?", [("c0", ["Telekom", "Telekom", NONE_LABEL])], {NONE_LABEL: NONE_DESCRIPTION})
-    assert list(q["c0"]["criteria"]) == ["Telekom", "Telekom (2)", NONE_LABEL]
+    assert q["c0"]["criteria"] == {"Telekom": "Telekom", "Telekom (2)": "Telekom", NONE_LABEL: NONE_DESCRIPTION}
 
 
 def test_the_digest_is_short_and_stable():
