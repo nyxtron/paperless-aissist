@@ -47,6 +47,8 @@ When `ai-fields` runs without `ai-document-type`, the processor reads the docume
 
 ## Queue and parallel documents
 
+![Queue on the Process page](../screenshots/process-queue.png)
+
 Documents tagged with any modular tag are picked up by the scheduler and the process queue alongside `ai-process` documents.
 
 Up to **3 documents** are processed in parallel by default. The limit can be changed in **Configuration → Advanced → Parallel Documents**. Set it to `1` for sequential processing on low-power hardware, e.g. when a single machine runs both the vision and text models in Ollama. Each run logs the active limit.

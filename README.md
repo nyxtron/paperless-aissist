@@ -4,7 +4,7 @@ AI document processing for [Paperless-ngx](https://github.com/paperless-ngx/pape
 
 Text and vision models are set separately, so metadata can run on a local [Ollama](https://ollama.com) while a paid model reads only the scans you tag for OCR. Works with Ollama, OpenAI, Grok (xAI), OpenRouter and OpenAI-compatible servers such as LM Studio or vLLM.
 
-![Dashboard](https://raw.githubusercontent.com/nyxtron/paperless-aissist/main/docs/screenshots/dashboard.png)
+![Chat with a document and the preview of its changes](https://raw.githubusercontent.com/nyxtron/paperless-aissist/main/docs/screenshots/chat.png)
 
 ## Features
 

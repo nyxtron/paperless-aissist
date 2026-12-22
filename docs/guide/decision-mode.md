@@ -65,4 +65,6 @@ Each field has its own question, by default `Who sent this document (the corresp
   {"code": …, "value": "None of these", "description": "The right answer is not in this list."}]}]}
 ```
 
+![Processing log with the probability of each decision](../screenshots/process-result.png)
+
 The processing log keeps each decision with its probability and the request without the document text. The chat preview shows the full request.
