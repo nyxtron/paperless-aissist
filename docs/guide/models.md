@@ -13,6 +13,8 @@ The provider is selected per model under **Configuration → LLM/Vision**. Ollam
 
 > OpenAI-compatible endpoints (e.g. LM Studio, vLLM) also work. Set the provider to `openai` and point the URL at your local server.
 
+![LLM settings](../screenshots/config.png)
+
 ## Text models
 
 | Provider | Model | Notes |

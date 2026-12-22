@@ -4,6 +4,8 @@
 
 All processing steps are driven by configurable prompts managed in the **Prompts** page of the web UI.
 
+![Prompt Manager](../screenshots/prompts.png)
+
 ## Prompt Types
 
 | Type | Purpose |
